@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CyberSpider 2.0 — Хребет</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+body{background:#050a12;margin:0;color:#afffe5;display:grid;place-items:center;height:100dvh;overflow:hidden;font-family:Consolas,monospace}
+main{width:min(100vw,160dvh);position:relative;aspect-ratio:8/5}
+canvas{display:block;width:100%;height:100%;image-rendering:pixelated;touch-action:none;user-select:none;outline:0}
+input{position:absolute;background:transparent;border:0;outline:0;letter-spacing:.08em;text-align:center;color:#fff4d8;top:56%;left:30%;width:40%;height:6%;font:bold min(2vw,3.2dvh) Consolas,monospace}
+input::placeholder{color:#8ba5b6}
+#load{position:absolute;inset:0;display:grid;place-content:center;background:#091320;letter-spacing:3px}
+</style></head>
+<body><main><canvas tabindex="0" aria-label="CyberSpider. Аркадный шутер. Стрелки и Enter для выбора, Esc для паузы." width="1280" height="800"></canvas>
+<input id="name" maxlength="14" autocomplete="off" spellcheck="false" placeholder="ВАШ ПОЗЫВНОЙ" aria-label="Позывной" hidden>
+<div id="load">ПОДГОТОВКА К ВЫЛЕТУ…</div></main>
+<script src="engine.js"></script><script src="flight.js"></script><script src="boss.js"></script><script src="falcon.js"></script><script src="art.js"></script><script src="world.js"></script><script src="mech.js"></script><script src="ui.js"></script></body></html>
