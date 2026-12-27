@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090f19">
 <title>CyberSpider 2.0 — как устроена анимация</title>
-<meta name="description" content="Разбираем взрыв по кадрам, сгибаем лапу киберпаука и заглядываем под крыло истребителя. Примеры из игры CyberSpider.">
+<meta name="description" content="Откуда во взрыве искры, как киберпаук сгибает лапу и почему истребитель в 2D-игре выглядит объёмным. Примеры из игры CyberSpider.">
 <link rel="icon" href="data:,">
 <style>*{box-sizing:border-box}
 :root{color-scheme:dark;--bg:#090f19;--white:#f4f6fb;--fg:#c2cedb;--muted:#90a4b9;--orange:#ff983d;--ice:#6deedb;--line:#283746;--grid:#182637;--mono:Consolas,"SFMono-Regular","Liberation Mono",monospace}
@@ -40,26 +40,36 @@ p{color:var(--fg);font-weight:400}
 .down{gap:8px;font-size:16px;font-weight:600;text-shadow:0 2px 5px #061124}
 .down span{color:var(--ice);font-size:23px}
 .down:hover,.lines:hover{color:#fff}
-.freeze,#playFire{display:grid;place-items:center}
+.freeze,.play{display:grid;place-items:center}
 .freeze{position:fixed;right:max(16px,2.1vw);top:20px;z-index:10;width:42px;height:42px;background:#07121ded;border:1px solid #587088;border-radius:6px;box-shadow:0 3px 14px #0002}
-.freeze span,#playFire span{width:13px;height:15px;border-inline:4px solid}
-.freeze.stopped span,#playFire.stopped span{height:0;width:0;border-inline:none;border-block:8px solid transparent;border-left:12px solid;margin-left:3px}
-.freeze:hover,#playFire:hover{color:var(--ice)}
+.freeze span,.play span{width:13px;height:15px;border-inline:4px solid}
+.freeze.stopped span,.play.stopped span{height:0;width:0;border-inline:none;border-block:8px solid transparent;border-left:12px solid;margin-left:3px}
+.freeze:hover,.play:hover{color:var(--ice)}
 .lead{display:flex;align-items:center;gap:20px;margin-top:62px}
 h2,h3{font-weight:730;line-height:1.08;letter-spacing:-.04em;text-wrap:balance}
 h2{font-size:clamp(36px,3.8vw,56px)}
 .lead i{height:15px;width:48px}
 .rule{flex:1;height:1px;background:var(--line)}
-.scene,.meter{display:grid;grid-template-columns:32fr 60fr;gap:7%;align-items:center}
+.scene,.meter{display:grid;grid-template-columns:37fr 59fr;gap:4%;align-items:center}
 .scene{padding-block:58px;border-bottom:1px solid var(--line)}
 .plane{border-bottom:0}
 .eyebrow{font-size:13px;color:var(--orange);gap:10px}
 .eyebrow em{color:var(--orange);font-style:normal;display:inline-flex;align-items:center;gap:10px}
 .eyebrow em:after{content:"";background:#715139;width:32px;height:1px}
 h3{font-size:clamp(28px,2.62vw,39px);margin:16px 0}
-.explain p{max-width:37ch;text-wrap:pretty}
+.explain p{max-width:41ch;text-wrap:pretty}
+.explain strong{color:var(--ice);font-weight:650}
+.model .explain strong:last-child{color:#ffb36b}
+.example{min-width:0}
+.explain details{margin-top:16px}
+.explain summary{cursor:pointer;color:var(--ice);font-weight:600;list-style:none;padding-block:4px;font-size:16px;display:flex;align-items:baseline;gap:12px}
+.explain summary::-webkit-details-marker{display:none}
+.explain summary:before{content:"";flex-shrink:0;width:7px;height:7px;border:solid currentColor;border-width:2px 2px 0 0;transform:translateY(-1px) rotate(45deg)}
+.explain details[open] summary:before{transform:translateY(-3px) rotate(135deg)}
+.explain details p{font-size:16px;margin-top:8px;padding-left:21px}
+.explain summary:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 .explain p+p{margin-top:16px}
-.explain .hint{color:var(--muted);max-width:35ch;font-family:inherit;font-weight:500;line-height:1.45;font-size:15px;margin-top:20px}
+.example .hint{color:#aec0d2;font:500 15px/1.45 "Segoe UI",Arial,sans-serif;margin:12px 0 0;text-wrap:pretty}
 .demo{background:#0e1926;border:1px solid #28394b;position:relative;isolation:isolate;overflow:hidden;min-width:0}
 .demo:after,.demo:before{content:"";pointer-events:none;position:absolute;width:12px;height:12px;z-index:1}
 .demo:before{left:0;top:0;border-left:2px solid #537187;border-top:2px solid #537187}
@@ -71,12 +81,12 @@ h3{font-size:clamp(28px,2.62vw,39px);margin:16px 0}
 #cells button:hover{background:#263c52}
 #cells button.active{background:#153239;box-shadow:inset 0 0 0 2px var(--ice)}
 #cells button.active:after{content:"";width:6px;height:6px;background:var(--ice);position:absolute;left:2px;top:2px}
-.preview,.wind,.mechanical{background-color:#0a1421;background-image:linear-gradient(#85b4e10c 1px,transparent 1px),linear-gradient(90deg,#85b4e10c 1px,transparent 1px);background-size:27px 27px;background-position:center}
+.preview,.wind,.mechanical,.views{background-color:#0a1421;background-image:linear-gradient(#85b4e10c 1px,transparent 1px),linear-gradient(90deg,#85b4e10c 1px,transparent 1px);background-size:27px 27px;background-position:center}
 .preview{display:flex;position:relative;align-items:stretch;flex-direction:column;justify-content:space-between;border-left:1px solid var(--line);min-width:0}
 #fire{height:0;flex:1;object-fit:contain}
 .transport{display:flex;align-items:center;padding:0 18px 8px 8px;gap:12px;min-height:44px;background:linear-gradient(transparent,#071320)}
-#playFire{width:36px;height:36px}
-#playFire span{width:11px;height:13px;border-inline-width:3px}
+.play{width:36px;height:36px}
+.play span{width:11px;height:13px;border-inline-width:3px}
 #number{white-space:nowrap;color:var(--ice);font-size:13px;font-variant-numeric:tabular-nums}
 input[type=range]{width:0;min-width:0;flex:1;margin:0;accent-color:var(--ice);cursor:pointer;height:24px}
 .mechanical{grid-template-columns:36% 64%;align-items:stretch}
@@ -93,10 +103,24 @@ figcaption{font-size:13px;color:#b1c0d0;font-weight:500}
 .lines[aria-pressed=true] span:after{content:"";width:10px;height:10px;position:absolute;left:3px;top:3px;background:var(--ice)}
 #mode{position:absolute;bottom:15px;left:18px;letter-spacing:.08em;font-size:13px;text-transform:uppercase;color:var(--ice)}
 .wind{position:relative;overflow:hidden}
+#partName{position:absolute;left:80.6%;transform:translateY(-50%);font:600 clamp(12px,1.2vw,17px)/1.2 "Segoe UI",Arial,sans-serif}
 .samples{border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(7,1fr)}
-.samples canvas{border-right:1px solid var(--line);padding:6px 1%;opacity:.76;background:#111c29}
-.samples canvas:last-child{border-right:0}
-.samples .active{box-shadow:inset 0 -3px 0 var(--ice);background:#143239;opacity:1}
+.samples button{min-width:0;border-right:1px solid var(--line);padding:4px 1%;opacity:.78;background:#111c29}
+.samples button:last-child{border-right:0}
+.samples .active,.samples button:hover{box-shadow:inset 0 -3px 0 var(--ice);background:#143239;opacity:1}
+.control{grid-column:1/-1;display:flex;align-items:center;gap:16px;background:#0c1725;border-top:1px solid var(--line);padding:6px 18px 6px 7px;font-size:15px;font-weight:600}
+.control output{font:600 14px/1 var(--mono);color:var(--ice);white-space:nowrap}
+.views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.views figcaption{text-align:center;padding:11px 0;text-transform:uppercase;letter-spacing:.06em;font-weight:600;color:var(--ice);background:#102a34}
+.views figure+figure{border-left:1px solid var(--line)}
+.views figure+figure figcaption{color:#ffb36b;background:#2c231f}
+#maneuvers{display:grid;grid-template-columns:repeat(4,1fr);background:#132133;border-bottom:1px solid #293c51}
+#maneuvers button{display:flex;align-items:center;justify-content:center;min-height:44px;font-size:15px;font-weight:600;color:var(--fg);border-inline-end:1px solid var(--line)}
+#maneuvers button:last-child{border:0}
+#maneuvers button:hover{background:#1b3444;color:#fff}
+#maneuvers [aria-pressed=true]{color:var(--ice);background:#143239;box-shadow:inset 0 -3px var(--ice)}
+.example button:focus-visible{outline-offset:-3px}
+.lines[aria-pressed=true] span{border-color:var(--ice)}
 .budget{background:#0e1927;border-block:1px solid #253548}
 .meter{padding-block:50px;grid-template-columns:1fr 1fr;gap:9%}
 .meter h3{margin-block:14px 12px}
@@ -116,13 +140,13 @@ figcaption{font-size:13px;color:#b1c0d0;font-weight:500}
 .end p{font-size:16px;margin-top:13px}
 @media(min-width:1600px){.hero:before{background:linear-gradient(90deg,#06101e 0%,#06101eee calc(50% - 340px),#06101e30 52%,transparent 69%)}}
 @media(max-width:1050px){
-  .wrap{width:90%}.scene{grid-template-columns:34fr 62fr;gap:4%}.intro p{width:44%}.actions{gap:16px}
+  .wrap{width:90%}.scene{grid-template-columns:40fr 60fr;gap:4%}.intro p{width:44%}.actions{gap:16px}
   .start{padding:13px 18px 14px;font-size:16px}body{font-size:17px}.scene{padding-block:48px}
   .transport{gap:8px;padding-right:10px}figcaption{font-size:12px}.lead{margin-top:50px}
 }
 @media(max-width:830px){
   .wrap{width:89%}.scene,.meter{grid-template-columns:100%;gap:24px}.scene{padding-block:38px}.explain p,.meter .explain p{max-width:none}.explain p+p{margin-top:10px}
-  h3 br{display:none}h3 br:after{content:" "}h3{margin-block:11px;font-size:31px}.lead{margin-top:42px;gap:13px}
+  h3 br{display:none}h3{margin-block:11px;font-size:31px}.lead{margin-top:42px;gap:13px}
   .lines{margin-top:9px}.end{padding-block:40px}.end p{max-width:36ch}
   h1{width:47%;max-width:360px}.intro p{width:48%;font-size:17px}.hero:before{background:linear-gradient(90deg,#06101ef9 0%,#06101edb 31%,#06101e44 65%,transparent)}.hero{min-height:490px}
 }
@@ -136,13 +160,16 @@ figcaption{font-size:13px;color:#b1c0d0;font-weight:500}
   .freeze{width:38px;height:38px;top:13px;right:13px}.freeze span{height:14px}
   .kicker{gap:10px;font-size:12px}.actions{margin-top:22px;gap:18px}.start{font-size:15px;padding-inline:16px}.down{font-size:14px;gap:6px}
   .lead h2{font-size:32px;text-wrap:initial}.lead i,.rule{display:none}.eyebrow{font-size:12px}
-  .scene{gap:20px}h3{font-size:27px}.explain p{font-size:16px}.explain .hint{margin-top:9px}
+  .scene{gap:20px}h3{font-size:27px}.explain p{font-size:16px}.example .hint{margin-top:10px;font-size:14px}
+  .control{font-size:13px;gap:10px;padding:2px 10px 2px 0}.control output{font-size:12px}
+  #maneuvers button{font-size:clamp(11px,3.2vw,14px);min-height:42px}
+  .views figcaption{font-size:12px;padding:8px 0}
   .sparks{grid-template-columns:47% 53%}#cells button canvas{width:94%}#cells button.active:after{width:3px;height:3px}
-  .transport{gap:6px;padding:0 8px 1px 3px;min-height:34px}#playFire{width:28px;height:32px}#playFire span{width:10px;height:11px;border-inline-width:3px}
+  .transport{gap:6px;padding:0 8px 1px 3px;min-height:34px}.play{width:28px;height:32px}.play span{width:10px;height:11px;border-inline-width:3px}
   #number{font-size:11px}figcaption{font-size:11px}.details figure{gap:3px;padding:4px 1px}
   .pair{grid-template-columns:40% 60%}.details canvas{max-width:91%}.mechanical{grid-template-columns:39% 61%}
   #mode{bottom:6px;left:9px;font-size:10px;letter-spacing:.03em}
-  .samples canvas{padding:4px 0}
+  .samples button{padding:4px 0}
   .bars span{font-size:15px}.bars strong{font-size:16px}
   .end{align-items:flex-start;flex-direction:column}.meter{padding-block:36px}
 }
@@ -173,28 +200,34 @@ figcaption{font-size:13px;color:#b1c0d0;font-weight:500}
       <div class="explain">
         <div class="eyebrow"><em>01</em> Взрыв</div>
         <h3>От искры до дыма</h3>
-        <p>Спрайт — это картинка для игры. Я собрал 16 спрайтов в одну таблицу. Игра показывает их по очереди. Пока один кадр гаснет, следующий уже проступает.</p>
-        <p class="hint">Здесь взрыв замедлен. Нажми на кадр, чтобы его рассмотреть.</p>
+        <p>Каждая картинка в таблице — <strong>спрайт</strong>. Игра быстро показывает все 16 картинок по очереди. Пока одна гаснет, следующая уже проступает. Так из искры вырастает огненный шар. Это <strong>покадровая анимация</strong>.</p>
+        <p>А откуда взялись искры? В таблице их нет. Игра задаёт каждой искре свою скорость, направление и время жизни. Вместе они образуют <strong>систему частиц</strong>.</p>
+        <button type="button" class="lines" id="embers" aria-pressed="true" aria-controls="fire"><span></span>Показать искры</button>
       </div>
+      <div class="example">
       <div class="demo sparks">
         <div id="cells" role="group" aria-label="Таблица из 16 кадров взрыва"></div>
         <div class="preview">
           <canvas id="fire" width="438" height="364" role="img" aria-label="Увеличенный кадр взрыва"></canvas>
           <div class="transport">
-            <button type="button" id="playFire" aria-label="Приостановить взрыв" title="Приостановить взрыв"><span></span></button>
-            <input id="seek" type="range" min="1" max="16" step="1" value="6" aria-label="Кадр взрыва">
-            <output id="number" for="seek">06 / 16</output>
+            <button type="button" class="play" id="playFire" aria-label="Приостановить взрыв" title="Приостановить взрыв"><span></span></button>
+            <input id="seek" type="range" min="1" max="16" step="1" value="3" aria-label="Кадр взрыва">
+            <output id="number" for="seek">03 / 16</output>
           </div>
         </div>
+      </div>
+      <p class="hint">Взрыв замедлен. Нажми на третий кадр и сравни его с искрами и без них.</p>
       </div>
     </section>
     <section class="scene limb">
       <div class="explain">
         <div class="eyebrow"><em>02</em> Киберпаук</div>
         <h3>Как гнётся лапа</h3>
-        <p>Я собрал лапу из четырёх деталей. Чтобы она двигалась, достаточно задать положение плеча и цель для клешни. По этим двум точкам игра вычисляет, где согнуть лапу и как повернуть каждую деталь.</p>
-        <button type="button" class="lines" id="joints" aria-pressed="false"><span></span>Показать шарниры</button>
+        <p>У лапы есть «скелет» из двух звеньев. Я прикрепил к ним рисунки деталей. Когда звенья поворачиваются, детали движутся вместе с ними. Так работает <strong>скелетная анимация</strong>.</p>
+        <p>Потянись за чашкой. Ты направляешь к ней ладонь, а локоть сгибается сам. У паука всё похоже. Игра знает, где плечо и куда тянется клешня. По этим двум точкам она находит положение «локтя». Это <strong>обратная кинематика</strong>.</p>
+        <button type="button" class="lines" id="joints" aria-pressed="false" aria-controls="reach"><span></span>Показать шарниры</button>
       </div>
+      <div class="example">
       <div class="demo mechanical">
         <div class="details" aria-label="Таблица деталей лапы">
           <figure><canvas id="arm" width="380" height="80"></canvas><figcaption>Рычаг</figcaption></figure>
@@ -204,19 +237,63 @@ figcaption{font-size:13px;color:#b1c0d0;font-weight:500}
             <figure><canvas id="pincer" width="242" height="106"></canvas><figcaption>Клешня</figcaption></figure>
           </div>
         </div>
-        <canvas id="reach" width="644" height="490" role="img" aria-label="Собранная лапа сгибается и тянется к мишени"></canvas>
+        <canvas id="reach" width="644" height="490" role="img" aria-label="Собранная лапа сгибается вслед за оранжевой мишенью"></canvas>
+        <div class="control">
+          <button type="button" class="play" id="playArm" aria-label="Приостановить движение лапы"><span></span></button>
+          <label for="distance">Ближе</label>
+          <input id="distance" type="range" min="0" max="100" step="1" value="60" aria-label="Расстояние до цели">
+          <span>Дальше</span>
+        </div>
+      </div>
+      <p class="hint">Включи подсветку шарниров и подвинь мишень ползунком. Проследи за средним шарниром.</p>
+      </div>
+    </section>
+    <section class="scene model">
+      <div class="explain">
+        <div class="eyebrow"><em>03</em> Истребитель</div>
+        <h3>Так всё-таки 2D или 3D?</h3>
+        <p>Сама игра двумерная. А у самолёта есть <strong>3D-модель</strong>. Слева виден её каркас под углом. Справа — плоский <strong>2D-спрайт</strong>, который ты видишь в игре.</p>
+        <p>Представь, что мы наклоняем модель и каждый раз фотографируем её сверху. При запуске игра готовит 57 таких «снимков» — по 28 с креном в каждую сторону и один без крена.</p>
+        <p>В повороте игра выбирает «снимок» с нужным наклоном.</p>
+        <details><summary>А если самолёт поднимет нос?</summary>
+          <p>Для такого манёвра игра наклоняет модель ещё и вперёд или назад. Если подходящего спрайта пока нет, игра рисует его прямо в полёте и сохраняет в памяти.</p>
+        </details>
+      </div>
+      <div class="example">
+        <div class="demo viewer">
+          <div class="views">
+            <figure><figcaption>3D-модель</figcaption><canvas width="536" height="404" id="mesh" role="img" aria-label="Проволочный каркас истребителя под углом"></canvas></figure>
+            <figure><figcaption>2D-спрайт</figcaption><canvas width="536" height="404" id="flat" role="img" aria-label="Спрайт того же истребителя сверху"></canvas></figure>
+          </div>
+          <div class="samples" id="poses" role="group" aria-label="Семь примеров крена из 57"></div>
+          <div class="control">
+            <button type="button" class="play" id="playBank" aria-label="Приостановить крен"><span></span></button>
+            <label for="bank">Крен</label>
+            <input id="bank" type="range" min="1" max="57" step="1" value="29" aria-label="Кадр поворота">
+            <output id="poseNumber" for="bank">29 / 57</output>
+          </div>
+        </div>
+        <p class="hint">Потяни ползунок от центра к краю. Следи за размахом крыльев на картинке справа.</p>
       </div>
     </section>
     <section class="scene plane">
       <div class="explain">
-        <div class="eyebrow"><em>03</em> Истребитель</div>
-        <h3>Один самолёт,<br> 57 ракурсов</h3>
-        <p>Я задал форму самолёта в коде. При запуске игра рисует по 28 кадров с креном в каждую сторону и один без крена.</p>
-        <p>В повороте игра выбирает нужный кадр. Щитки на крыльях двигаются отдельно. При торможении поднимаются оба.</p>
+        <div class="eyebrow"><em>04</em> Полёт</div>
+        <h3>Что меняется на лету?</h3>
+        <p>При разгоне из двигателей вырываются длинные струи пламени. Когда ты тормозишь, струи становятся короче, а на крыльях поднимаются два оранжевых щитка.</p>
+        <p>Я задал для каждой детали своё правило. Скорость и направление полёта меняются. Игра тут же пересчитывает длину пламени и угол наклона щитков. Это <strong>процедурная анимация</strong>.</p>
       </div>
-      <div class="demo flying">
-        <div class="wind"><canvas id="ship" width="1040" height="388" aria-label="Истребитель разгоняется, поворачивает и тормозит" role="img"></canvas><span id="mode"></span></div>
-        <div class="samples" id="poses" aria-label="Семь примеров крена из 57"></div>
+      <div class="example">
+        <div class="demo flying">
+          <div id="maneuvers" role="group" aria-label="Манёвр истребителя">
+            <button type="button" data-flight="auto" aria-pressed="true">Автополёт</button>
+            <button type="button" data-flight="turn" aria-pressed="false">Поворот</button>
+            <button type="button" data-flight="go" aria-pressed="false">Разгон</button>
+            <button type="button" data-flight="stop" aria-pressed="false">Торможение</button>
+          </div>
+          <div class="wind"><canvas id="ship" width="1040" height="490" aria-label="У истребителя меняются длина струй пламени и положение щитков" role="img"></canvas><span id="mode"></span><span id="partName"></span></div>
+        </div>
+        <p class="hint">Нажми «Разгон», а потом «Торможение». Посмотри, что изменилось на крыльях.</p>
       </div>
     </section>
   </div>
@@ -484,6 +561,13 @@ function bossArt(b,t,menu=false){
  }
  c.restore()
 }
+function addFX(id,x,y,life,color,size,vx=0,vy=0,spin=0,angle=0){
+ g.effects.push({id,x,y,life,ttl:life,color,size,vx,vy,spin,angle})
+}
+function sparks(x,y,col=orange,n=7,power=210){
+ for(let i=0;i<n;i++){let a=rand(0,tau),v=rand(.22,1)*power
+ addFX('spark',x,y,rand(.1,.42),chance(.3)?paper:col,rand(1.7,4.2),v*cos(a),v*sin(a))}
+}
 'use strict'
 // A local orthographic model. Cross sections use aircraft coordinates, nose -Y and dorsal +Z.
 // Roll about the long axis, then pitch about the transverse axis through the cockpit.
@@ -492,14 +576,14 @@ function projection(bank,climb){
  const co=cos(bank),sn=sin(bank),pitch=.113+climb*.81,cp=cos(pitch),sp=sin(pitch)
  return (x,y,z)=>[x*co+z*sn,y*cp+(z*co-x*sn-6)*sp]
 }
-function aircraftModel(bank,climb=0){
+function aircraftModel(bank,climb=0,capture=null){
  const a=document.createElement('canvas'),s=a.getContext('2d')
  a.width=144;a.height=132;s.translate(72,66)
  const co=cos(bank),sn=sin(bank),faces=[]
  const P=projection(bank,climb)
  const project=([x,y,z])=>[...P(x,y,z),z*co-x*sn]
  function face(col,...points){
-  const q=points.map(project)
+  if(capture)capture.push({col,points});const q=points.map(project)
   faces.push({q,col,z:q.reduce((z,p)=>z+p[2],0)/q.length})
  }
  const navy='#0a1322',dark='#20283a',metal='#475771',steel='#98aec0',snow='#fffbea',
@@ -709,9 +793,12 @@ const data={"parts":"data:image/webp;base64,UklGRgoSBwBXRUJQVlA4WAoAAAAQAAAAMAYA
 const sky=byId('sky'),ship=byId('ship'),hand=byId('reach'),fire=byId('fire')
 const aircraft=g.p, boss=makeBoss()
 const freeze=byId('freeze'),playFire=byId('playFire'),seek=byId('seek'),counter=byId('number'),joints=byId('joints')
-let stopped=matchMedia('(prefers-reduced-motion: reduce)').matches,localHold=false,fireOnly=false,showJoints=false
-let fireFrame=5,armTime=1.5,shipTime=.52,skyTime=.4,started=false
-const cells=[],planes=[]
+let stopped=matchMedia('(prefers-reduced-motion: reduce)').matches,showJoints=false,showSparks=true
+let fireFrame=2,armTime=1.5,shipTime=.52,skyTime=.4,bankTime=-.58,lastPose=null,started=false
+const cells=[],planes=[],geometry=[]
+const mesh=byId('mesh'),flat=byId('flat'),bank=byId('bank'),distance=byId('distance'),embers=byId('embers')
+const maneuvers=[...document.querySelectorAll('[data-flight]')],flightState={k:0,v:0,x:520}
+let flight='auto'
 function use(canvas){
  c=canvas.getContext('2d')
  c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,canvas.width,canvas.height)
@@ -741,7 +828,10 @@ function staticArt(){
  for(let i=0;i<7;i++){
    let a=newCanvas(158,141),k=round((i-3)*rolls/3)
    use(a);sprite('falcon'+k,79,73,144)
-   planes.push(a);byId('poses').appendChild(a)
+   const b=document.createElement('button')
+   b.type='button';b.dataset.n=k;b.title=bankName(k)
+   b.setAttribute('aria-label',b.title);b.onclick=()=>pickBank(k)
+   b.appendChild(a);planes.push(b);byId('poses').appendChild(b)
  }
 }
 function drawShip(x,y,k,v,t,s=1,yaw=0){
@@ -793,6 +883,74 @@ function drawSky(t,dt){
  c.globalAlpha=1
  drawShip(u,v,bank,-.19,t,scale,yaw)
 }
+// Render a second, oblique view of the same aircraft vertices that produce the sprite.
+function drawModel(n){
+ lastPose=n
+ const angle=n/rolls*1.03,co=cos(angle),sn=sin(angle)
+ const yaw=.59,cp=cos(.52),sp=sin(.52),cy=cos(yaw),sy=sin(yaw)
+ function turn([x,y,z]){
+   const u=x*co+z*sn,w=z*co-x*sn-5
+   const depth=u*sy+y*cy
+   return [u*cy-y*sy,depth*cp+w*sp,w*cp-depth*sp]
+ }
+ use(mesh)
+ glow(268,208,235,'#1695af',.19)
+ c.save()
+ c.translate(305,171);c.scale(3.21,3.21)
+ const faces=geometry.map(({points,col})=>{
+   const q=points.map(turn)
+   return {q,col,z:q.reduce((a,p)=>a+p[2],0)/q.length}
+ })
+ c.lineJoin='round'
+ for(const {q,col} of faces.sort((a,b)=>a.z-b.z)){
+    c.beginPath()
+    for(const [x,y] of q)c.lineTo(x,y)
+    c.closePath()
+    const accent=col==='#ff9f26'||col==='#de5310'
+    c.fillStyle=accent?'#774328':'#102938'
+    c.fill()
+    c.strokeStyle=accent?'#ffbf6e':'#64edd9'
+    c.lineWidth=.39
+    c.stroke()
+ }
+ c.restore()
+ use(flat)
+ glow(268,198,215,'#115ea3',.36)
+ sprite('falcon'+n+'Shade',283,224,438)
+ sprite('falcon'+n,268,209,438)
+ const index=n+rolls+1
+ bank.value=index
+ bank.setAttribute('aria-valuetext',bankName(n))
+ byId('poseNumber').textContent=pad(index,2)+' / 57'
+ planes.forEach((b,i)=>{
+   const chosen=i===round(n*3/rolls)+3
+   b.classList.toggle('active',chosen)
+   b.setAttribute('aria-pressed',String(n===Number(b.dataset.n)))
+ })
+}
+function bankName(n){
+ const degrees=round(abs(n)*1.03*180/PI/rolls)
+ return !n?'Без крена':'Крен '+(n<0?'влево':'вправо')+' на '+degrees+'°'
+}
+function newSparks(){
+ g.effects=[]
+ sparks(219,182,'#ffb342',58,770)
+}
+function drawSparks(frame){
+ // Reconstruct each spark at the selected point so seeking never randomises the same frame.
+ const elapsed=(frame+.3)/15*1.18
+ c.save()
+ c.lineCap='round'
+ for(const f of g.effects){
+   if(elapsed>=f.ttl)continue
+   const x=f.x+elapsed*f.vx,y=f.y+elapsed*f.vy,q=1-elapsed/f.ttl
+   glow(x,y,14,'#ff741b',q*.8)
+   c.globalAlpha=min(1,q*2)
+   line(x,y,x-f.vx*.052*q,y-f.vy*.052*q,f.size*q+.5,f.color)
+   circ(x,y,1+q,paper)
+ }
+ c.restore()
+}
 function drawBurst(){
  use(fire)
  const f=clamp(fireFrame,0,15),n=round(f),lo=floor(f),a=f-lo
@@ -801,6 +959,7 @@ function drawBurst(){
  c.globalAlpha=1-a*.90;sprite('flare'+lo,219,182,r,r)
  c.globalAlpha=a;sprite('flare'+min(15,lo+1),219,182,r,r)
  c.globalAlpha=1
+ if(showSparks)drawSparks(f)
  if(seek.valueAsNumber!==n+1||!cells[n].classList.contains('active')){
    for(let i=0;i<16;i++){
      cells[i].classList.toggle('active',i===n)
@@ -813,19 +972,15 @@ function drawHand(t){
  use(hand)
  // The same pivot solver, hydraulic rods and pincers as the boss in the game.
  const sx=91,sy=158
- const f=.5-.5*cos(t*1.63)
- const x=330+166*f,y=311+37*sin(t*1.63+.18)-82*f
+ const f=.5-.5*cos(t*1.35)
+ distance.value=round(f*100)
+ const tx=404+174*f,ty=418-110*f,angle=1.05-.41*f
+ const x=tx-132*cos(angle),y=ty-132*sin(angle)
  const dist=hypot(x-sx,y-sy)
  const [ax,ay]=elbow(sx,sy,x,y,205,clamp(.65*dist,130,320),1)
- const angle=.8+.30*sin(t*1.63-.1)
- const tx=x+117*cos(angle),ty=y+117*sin(angle)
- c.save();c.translate(tx,ty)
- c.strokeStyle='#ff9a3e';c.lineWidth=2
- for(let j=0;j<4;j++){let a=t*.5+j*PI/2;c.beginPath();c.arc(0,0,34,a,a+.94);c.stroke()}
- circ(0,0,4,'#ffad6e');c.restore()
  glow(sx,sy,140,'#38678c',.4)
- cord(sx,sy,ax,ay,58+14*sin(t*1.63))
- cord(ax,ay,x,y,26+sin(t)*5)
+ cord(sx,sy,ax,ay,58+14*f)
+ cord(ax,ay,x,y,26+f*5)
  c.save();c.translate(x,y);c.rotate(angle)
  sprite('pincer',65,0,186,73);c.restore()
  link('shaft',ax-4,ay+6,x-4,y,75,1)
@@ -834,6 +989,10 @@ function drawHand(t){
  glow(x,y,48,'#ff5108',.59);circ(x,y,7,'#ffb947')
  sprite('body',sx-375,sy+17,910,351)
  sprite('hub',sx,sy,101)
+ c.save();c.translate(tx,ty)
+ c.strokeStyle='#ffae52';c.lineWidth=3.5
+ for(let j=0;j<4;j++){let a=j*PI/2-.49;c.beginPath();c.arc(0,0,42,a,a+.98);c.stroke()}
+ circ(0,0,7,ink);circ(0,0,5,'#ffb35a');c.restore()
  if(showJoints){
    c.save();c.lineWidth=4;c.setLineDash([12,8]);c.strokeStyle=mint
    c.beginPath();c.moveTo(sx,sy);c.lineTo(ax,ay);c.lineTo(x,y);c.stroke()
@@ -845,39 +1004,91 @@ function drawHand(t){
    c.restore()
  }
 }
-function drawPlane(t){
+function drawPlane(t,dt=0){
  use(ship)
- const n=t%9.6
+ const n=t%10.8
  const pulse=(a,b)=>smooth((n-a)/.45)-smooth((n-b)/.45)
- const k=-.99*pulse(.2,1.25)+.99*pulse(2.31,3.39)
- const v=-.92*pulse(4.44,6.03)+.905*pulse(6.78,8.48)
- let x=520-192*(smooth((n-.42)/1.62)-smooth((n-2.55)/1.56)),y=186-39*(smooth((n-4.58)/1.6)-smooth((n-6.82)/1.64))
- for(let i=0;i<25;i++){
-   let u=(i*139)%1050,h=(i*231+t*(93+i%5*46))%470-56
+ let targetK=-.93*pulse(.2,1.30)+.93*pulse(2.31,3.39)
+ let targetV=-.92*pulse(4.44,6.53)+.905*pulse(7.32,9.52)
+ let targetX=520-154*(smooth((n-.42)/1.62)-smooth((n-2.55)/1.56))
+ if(flight!=='auto'){
+   targetK=flight==='turn'?-.88:0
+   targetV=flight==='go'?-.92:flight==='stop'?.905:0
+   targetX=520
+ }
+ const rate=dt&&!stopped?1-Math.exp(-dt*12):1
+ flightState.k=mix(flightState.k,targetK,rate)
+ flightState.v=mix(flightState.v,targetV,rate)
+ flightState.x=mix(flightState.x,targetX,rate)
+ const {x,k,v}=flightState,y=213+v*47
+ for(let i=0;i<34;i++){
+   let u=(i*139)%1050,h=(i*231+t*(93+i%5*46))%565-65
    line(u,h,u,h+15-v*13,1+i%3,'#4e8ebb40')
  }
- line(40,183,1000,183,1,'#38567168')
- for(let j=0;j<2;j++)for(let i=-5;i<=5;i++){
+ line(40,245,1000,245,1,'#38567168')
+ for(let j=0;j<2;j++)for(let i=-6;i<=6;i++){
    const w=i%5?13:24
-   rect(j?1039-w:0,185+i*29,w,2,'#4a667e')
+   rect(j?1039-w:0,245+i*32,w,2,'#4a667e')
  }
- glow(x,y,208,'#115ea3',.44)
- drawShip(x,y,k,v,t,2.38)
- planes.forEach((canvas,i)=>canvas.classList.toggle('active',i===round(k*3)+3))
+ glow(x,y,248,'#115ea3',.44)
+ drawShip(x,y,k,v,t,2.88)
  const desc=abs(k)>.1?k<0?'Крен влево':'Крен вправо':v>.15?'Торможение':v<-.15?'Разгон':'Ровный полёт'
  if(byId('mode').textContent!==desc)byId('mode').textContent=desc
+ const label=byId('partName')
+ const braking=v>.52,accelerating=v<-.52
+ const title=braking?'Щитки':accelerating?'Пламя':''
+ if(label.textContent!==title)label.textContent=title
+ if(title){
+   const P=projection(round(k*rolls)/rolls*1.03,round(v*36)/36)
+   const [u,w]=braking?P(42,12,8):P(18,44,0)
+   const hx=x+u*2.88,hy=y+w*2.88+(braking?0:86)
+   const color=braking?'#ffac59':'#6deedb'
+   label.style.color=color
+   const lx=820,ly=braking?125:302
+   label.style.top=ly/4.9+'%'
+   c.save();c.lineWidth=2.8;c.strokeStyle=color
+   c.beginPath();c.arc(hx,hy,38,0,tau);c.stroke()
+   const a=atan2(ly-hy,775-hx)
+   line(hx+38*cos(a),hy+38*sin(a),775,ly,2.8,color)
+   line(775,ly,lx,ly,2.8,color);circ(lx,ly,4.2,color)
+   c.restore()
+ }
 }
 function switchIcon(btn,held,play,pause){
  btn.classList.toggle('stopped',held);btn.title=held?play:pause
  btn.setAttribute('aria-label',btn.title)
 }
-function pausedFire(){return localHold||(stopped&&!fireOnly)}
+function sectionPlayer(button,title){
+ const b=byId(button)
+ const item={hold:false,solo:false,
+   paused(){return this.hold||(stopped&&!this.solo)},
+   refresh(){switchIcon(b,this.paused(),'Запустить '+title,'Приостановить '+title)},
+   pause(){this.hold=true;this.solo=false;this.refresh()},
+ }
+ b.onclick=()=>{
+   if(item.paused()){
+     item.hold=false;item.solo=stopped;last=0
+     if(b===playFire&&fireFrame>=15)fireFrame=0
+   }else item.pause()
+   item.refresh();schedule()
+ }
+ return item
+}
+const firePlayer=sectionPlayer('playFire','взрыв')
+const armPlayer=sectionPlayer('playArm','движение лапы')
+const bankPlayer=sectionPlayer('playBank','поворот модели')
+const players=[firePlayer,armPlayer,bankPlayer]
 function buttons(){
  switchIcon(freeze,stopped,'Включить анимацию','Остановить анимацию')
- switchIcon(playFire,pausedFire(),'Запустить взрыв','Приостановить взрыв')
+ for(let player of players)player.refresh()
 }
 function pickFrame(index){
- localHold=true;fireOnly=false;fireFrame=index;buttons();drawBurst()
+ firePlayer.pause();fireFrame=index;drawBurst()
+}
+function pickBank(n){
+ bankPlayer.pause()
+ bankTime=Math.asin(n/rolls)/1.16
+ drawModel(n)
 }
 function visible(canvas){
  const {top,bottom}=canvas.getBoundingClientRect()
@@ -885,20 +1096,28 @@ function visible(canvas){
 }
 let last=0,id=0
 function redraw(){
- fitSky();drawSky(skyTime,0);drawHand(armTime);drawBurst();drawPlane(shipTime)
+ fitSky();drawSky(skyTime,0);drawHand(armTime);drawBurst();drawPlane(shipTime);drawModel(round(rolls*sin(bankTime*1.16)))
 }
 function schedule(){
- if(started&&(!stopped||fireOnly)&&!id)id=requestAnimationFrame(frame)
+ if(started&&(!stopped||players.some(p=>p.solo))&&!id)id=requestAnimationFrame(frame)
 }
 function frame(now){
  id=0
- if(stopped&&!fireOnly)return
  const dt=last?min(.06,(now-last)/1000):0
  last=now
  if(!stopped&&visible(sky)){skyTime+=dt;drawSky(skyTime,dt)}
- if(!pausedFire()&&visible(fire)){fireFrame=(fireFrame+dt*5.4)%16;drawBurst()}
- if(!stopped&&visible(hand)){armTime+=dt;drawHand(armTime)}
- if(!stopped&&visible(ship)){shipTime+=dt;drawPlane(shipTime)}
+ if(!firePlayer.paused()&&visible(fire)){
+   fireFrame+=dt*5.4
+   if(fireFrame>=16){fireFrame-=16;newSparks()}
+   drawBurst()
+ }
+ if(!armPlayer.paused()&&visible(hand.closest(".mechanical"))){armTime+=dt;drawHand(armTime)}
+ if(!bankPlayer.paused()&&visible(mesh.closest(".viewer"))){
+    bankTime+=dt
+    const n=round(rolls*sin(bankTime*1.16))
+    if(n!==lastPose)drawModel(n)
+ }
+ if(!stopped&&visible(ship.closest(".flying"))){shipTime+=dt;drawPlane(shipTime,dt)}
  schedule()
 }
 async function initialize(){
@@ -913,17 +1132,36 @@ for(let p of machinery)tile('parts',...p)
 for(let p of [['arm',102,8,1336,239,356],['shaft',113,264,1314,195,366],['talon',272,472,888,264,209],['pincer',118,741,1258,271,232]])tile('struts',...p)
  for(let j=0;j<16;j++)tile('eruption','flare'+j,(j%4)*313.5+2,floor(j/4)*313.5+2,309,308,208)
 img.scorch=img.flare12;buildFleet()
+ aircraftModel(0,0,geometry)
+ if(!geometry.length)throw Error('Missing aircraft geometry')
+ newSparks()
  staticArt();redraw();buttons()
  document.body.classList.add('ready')
  started=true
- freeze.onclick=()=>{stopped=!stopped;fireOnly=false;last=0;buttons();schedule()}
- joints.onclick=()=>{showJoints=!showJoints;joints.setAttribute('aria-pressed',String(showJoints));drawHand(armTime)}
- playFire.onclick=()=>{
-   if(pausedFire()){fireOnly=stopped;localHold=false;last=0;if(fireFrame>=15)fireFrame=0}
-   else {localHold=true;fireOnly=false}
+ freeze.onclick=()=>{
+   stopped=!stopped;last=0
+   for(const p of players)p.solo=false
    buttons();schedule()
  }
+ joints.onclick=()=>{showJoints=!showJoints;joints.setAttribute('aria-pressed',String(showJoints));drawHand(armTime)}
+ embers.onclick=()=>{
+   showSparks=!showSparks;embers.setAttribute('aria-pressed',String(showSparks))
+   if(showSparks&&!firePlayer.paused()&&(fireFrame>4||fireFrame<.45))fireFrame=2
+   drawBurst()
+ }
  seek.oninput=()=>pickFrame(seek.valueAsNumber-1)
+ distance.oninput=()=>{
+   armPlayer.pause()
+   armTime=Math.acos(1-distance.valueAsNumber/50)/1.35
+   drawHand(armTime)
+ }
+ bank.oninput=()=>pickBank(bank.valueAsNumber-rolls-1)
+ for(const button of maneuvers)button.onclick=()=>{
+   flight=button.dataset.flight
+   for(const b of maneuvers)b.setAttribute('aria-pressed',String(b===button))
+   if(flight==='auto')shipTime=.52
+   drawPlane(shipTime,stopped||!visible(ship)?0:.016)
+ }
  window.addEventListener('resize',redraw)
  document.addEventListener('visibilitychange',()=>last=0)
  schedule()
