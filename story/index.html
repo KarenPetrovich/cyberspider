@@ -175,9 +175,42 @@ figcaption{font-size:13px;color:#b1c0d0;font-weight:500}
 }
 @media(max-width:380px){.actions{gap:12px}.start{font-size:14px;padding-inline:12px;gap:8px}.down{font-size:13px}figcaption{font-size:10px}.kicker{letter-spacing:.07em}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}</style>
+<style>html{scroll-padding-top:74px}
+.gs-bar{position:sticky;top:0;z-index:20;background:#080f19fa;border-bottom:1px solid #293a4f;color:#f5f8fe;font:650 15px/1.25 "Segoe UI",Arial,sans-serif}
+.gs-bar .wrap{display:flex;align-items:center;height:60px;gap:18px}
+.gs-bar a{color:inherit;text-decoration:none}
+.gs-bar a:hover,.gs-bar a:focus-visible{color:var(--gs-accent);outline-color:var(--gs-accent)}
+.gs-home{display:flex;gap:12px;align-items:center;min-height:44px;margin-right:auto}
+.gs-home:before{content:"";width:16px;height:10px;border:0;background:var(--gs-accent);clip-path:polygon(0 50%,35% 0,43% 13%,20% 40%,100% 40%,100% 60%,20% 60%,43% 87%,35% 100%)}
+.gs-index{display:flex;align-self:stretch;font:700 15px/1 Consolas,"Liberation Mono",monospace;letter-spacing:.03em;color:#a6bad1}
+.gs-index>*{display:grid;place-items:center;width:44px}
+.gs-index a:focus-visible{outline-offset:-5px}
+.gs-index [aria-current]{color:var(--gs-accent);position:relative}
+.gs-index [aria-current]:after{content:"";position:absolute;inset:auto 10px 0;height:3px;background:currentColor}
+.gs-bar .freeze{position:static;inset:auto;width:36px;height:36px;border-radius:6px;border:1px solid #394d64;background:#0e1b2b;color:#ebf3ff}
+.gs-bar .freeze:hover{color:var(--gs-accent);border-color:var(--gs-accent)}
+@media(max-width:620px){
+ html{scroll-padding-top:63px}
+ .gs-bar .wrap{height:52px;gap:10px}
+ .gs-index>*{width:32px}
+ .gs-index [aria-current]:after{inset-inline:6px}
+ .gs-home{font-size:14px;gap:7px}
+}
+@media(max-width:410px){.gs-bar .wrap{gap:6px}.gs-index>*{width:28px}.gs-home{font-size:13px}}@media(max-width:352px){.gs-home:before{display:none}.gs-index>*{width:26px}}</style>
 </head>
 <body>
-<button type="button" class="freeze" id="freeze" aria-label="Остановить анимацию" title="Остановить анимацию"><span></span></button>
+<nav class="gs-bar" style="--gs-accent:#ff9948" aria-label="Серия презентаций">
+  <div class="wrap">
+    <a class="gs-home" href="https://karenpetrovich.github.io/game-stories/">Все презентации</a>
+    <div class="gs-index">
+      <span aria-current="page" title="CyberSpider">01</span>
+      <a href="https://karenpetrovich.github.io/nebo-na-privyazi/story/" aria-label="Небо на привязи" title="Небо на привязи">02</a>
+      <a href="https://karenpetrovich.github.io/sector-07/story/" aria-label="Сектор 07" title="Сектор 07">03</a>
+      <a href="https://karenpetrovich.github.io/priliv/story/" aria-label="Прилив" title="Прилив">04</a>
+    </div>
+    <button type="button" class="freeze" id="freeze" aria-label="Остановить анимацию" title="Остановить анимацию"><span></span></button>
+  </div>
+</nav>
 <header class="hero">
   <canvas id="sky" width="1600" height="660" aria-hidden="true"></canvas>
   <div class="wrap intro">
